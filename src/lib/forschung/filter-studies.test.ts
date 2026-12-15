@@ -8,6 +8,7 @@ function makeStudy(overrides: Partial<Study> & { id: string }): Study {
     field: 'Physiological',
     specialty: 'Cardiovascular',
     specialtyLabel: 'Cardiovascular',
+    headline: 'Reduced hypertension',
     specificResults: 'Reduced hypertension',
     isRctMeta: false,
     year: 1989,
