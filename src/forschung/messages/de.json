@@ -12,8 +12,8 @@
     "resultCount": "{count, plural, =0 {Keine Studien} one {# Studie} other {# Studien}}",
     "empty": "Keine Studien entsprechen deinen Filtern.",
     "clearFilters": "Filter zurücksetzen",
-    "showAbstract": "Abstract anzeigen",
-    "hideAbstract": "Abstract ausblenden",
+    "showAbstract": "Zusammenfassung anzeigen",
+    "hideAbstract": "Zusammenfassung ausblenden",
     "abstractPending": "Übersetzung folgt",
     "publicationLink": "Zur Publikation",
     "languageLabel": "Sprache"

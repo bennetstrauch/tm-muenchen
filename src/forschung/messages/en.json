@@ -12,8 +12,8 @@
     "resultCount": "{count, plural, =0 {No studies} one {# study} other {# studies}}",
     "empty": "No studies match your filters.",
     "clearFilters": "Clear filters",
-    "showAbstract": "Show abstract",
-    "hideAbstract": "Hide abstract",
+    "showAbstract": "Show summary",
+    "hideAbstract": "Hide summary",
     "abstractPending": "Translation pending",
     "publicationLink": "View publication",
     "languageLabel": "Language"

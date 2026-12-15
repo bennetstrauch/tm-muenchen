@@ -91,6 +91,32 @@ describe('getStudies', () => {
     expect(study.specialtyLabel).toBe('Herz-Kreislauf');
   });
 
+  it('shows the generated English headline when present (Slice 3a)', async () => {
+    useClient(mockSupabase([{ ...DB_ROW, headline: 'Reduced blood pressure in older adults' }]).client);
+
+    const [study] = await getStudies('en');
+
+    expect(study.headline).toBe('Reduced blood pressure in older adults');
+  });
+
+  it('prefers a translated headline over everything for a non-English locale', async () => {
+    const row = { ...DB_ROW, headline: 'Reduced blood pressure in older adults' };
+    useClient(mockSupabase([row], [tr('headline', 'Weniger Bluthochdruck bei Älteren')]).client);
+
+    const [study] = await getStudies('de');
+
+    expect(study.headline).toBe('Weniger Bluthochdruck bei Älteren');
+  });
+
+  it('keeps the German sheet text as the headline until a headline translation exists', async () => {
+    const row = { ...DB_ROW, headline: 'Reduced blood pressure in older adults' };
+    useClient(mockSupabase([row], [tr('specific_results', 'Verringerte Hypertonie')]).client);
+
+    const [study] = await getStudies('de');
+
+    expect(study.headline).toBe('Verringerte Hypertonie');
+  });
+
   it('keeps topic/specialty as canonical English keys even when a label is translated', async () => {
     useClient(mockSupabase([DB_ROW], [tr('specialty', 'Herz-Kreislauf')]).client);
 
