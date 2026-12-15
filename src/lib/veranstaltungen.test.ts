@@ -1,12 +1,28 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getVeranstaltungen, createVeranstaltung, deleteVeranstaltung, appendEventRegistration } from './veranstaltungen';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { getVeranstaltungen, getHervorgehobeneVeranstaltung, createVeranstaltung, updateVeranstaltung, deleteVeranstaltung, appendEventRegistration } from './veranstaltungen';
+import type { Veranstaltung } from './veranstaltungen';
 
 // Proxy-based Supabase chain mock.
 // Any method returns the chain (unlimited depth). insert/eq are intercepted to
 // capture their arguments. Awaiting the chain resolves with `result`.
-function makeChain(result: unknown, captured: { lastInsert: unknown; eqCalls: [string, unknown][] }): unknown {
+type Captured = { lastInsert: unknown; eqCalls: [string, unknown][]; calls: [string, ...unknown[]][] };
+
+function makeChain(result: unknown, captured: Captured): unknown {
   return new Proxy({} as Record<string, unknown>, {
     get(_, key: string) {
+      if (key !== 'then') {
+        const inner = innerGet(key);
+        return (...args: unknown[]) => {
+          captured.calls.push([key, ...args]);
+          return (inner as (...a: unknown[]) => unknown)(...args);
+        };
+      }
+      return innerGet(key);
+    },
+  });
+
+  function innerGet(key: string): unknown {
+    {
       if (key === 'then') return (fn: (v: unknown) => unknown) => Promise.resolve(result).then(fn);
       if (key === 'single') return () => Promise.resolve(result);
       if (key === 'insert') return (data: unknown) => {
@@ -18,13 +34,18 @@ function makeChain(result: unknown, captured: { lastInsert: unknown; eqCalls: [s
         return makeChain(result, captured);
       };
       return (..._args: unknown[]) => makeChain(result, captured);
-    },
-  });
+    }
+  }
 }
 
 function mockSupabase(data: unknown) {
-  const captured = { lastInsert: null as unknown, eqCalls: [] as [string, unknown][] };
-  const client = { from: (_: string) => makeChain({ data, error: null }, captured) };
+  const captured: Captured = { lastInsert: null, eqCalls: [], calls: [] };
+  const client = {
+    from: (table: string) => {
+      captured.calls.push(['from', table]);
+      return makeChain({ data, error: null }, captured);
+    },
+  };
   return { client, captured };
 }
 
@@ -62,6 +83,7 @@ const DB_ROW = {
   reminder_subject2: null,
   reminder_body2: null,
   whatsapp_posted_at: null,
+  auf_startseite: false,
 };
 
 describe('getVeranstaltungen', () => {
@@ -86,6 +108,114 @@ describe('getVeranstaltungen', () => {
   });
 });
 
+describe('getVeranstaltungen — end of the event day', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('compares against the Berlin date, not the UTC date', async () => {
+    vi.setSystemTime(new Date('2026-12-15T23:30:00Z')); // already 16 Dec in Berlin
+    const { client, captured } = mockSupabase([]);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    await getVeranstaltungen('muenchen');
+
+    expect(captured.calls).toContainEqual(['gte', 'date', '2026-12-16']);
+  });
+});
+
+describe('getHervorgehobeneVeranstaltung', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-15T10:00:00Z'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('asks for the soonest visible, not-yet-over start-page event open to non-meditators', async () => {
+    const { client, captured } = mockSupabase([{ ...DB_ROW, auf_startseite: true, auch_fuer_nicht_meditierende: true }]);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    const event = await getHervorgehobeneVeranstaltung('muenchen');
+
+    expect(event).toMatchObject({ id: 'uuid-1', aufStartseite: true });
+    expect(captured.calls).toEqual(expect.arrayContaining([
+      ['from', 'veranstaltungen'],
+      ['eq', 'tenant', 'muenchen'],
+      ['eq', 'auf_startseite', true],
+      ['eq', 'auch_fuer_nicht_meditierende', true],
+      ['eq', 'visible', true],
+      ['gte', 'date', '2026-12-15'],
+      ['order', 'date', { ascending: true }],
+      ['limit', 1],
+    ]));
+  });
+
+  it('returns null when no event is shown on the start page', async () => {
+    const { client } = mockSupabase([]);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    expect(await getHervorgehobeneVeranstaltung('muenchen')).toBeNull();
+  });
+});
+
+const NEW_EVENT: Omit<Veranstaltung, 'id'> = {
+  title: 'Konzert', subtitle: '', description: '', longDescription: '',
+  date: '2099-12-01', time: '19:00', location: 'München', isOnline: false,
+  onlineLink: '', hosts: '', price: '', targetAudience: '', notes: '',
+  reminder1Hours: 0, reminder2Hours: 0, registrationOpen: true, visible: true,
+  isPriority: false, auchFuerNichtMeditierende: true, aufStartseite: true,
+};
+
+describe('Hervorgehobene Veranstaltung — at most one per tenant', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('clears the previous start-page event before creating a new one', async () => {
+    const { client, captured } = mockSupabase(null);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    await createVeranstaltung(NEW_EVENT, 'muenchen');
+
+    const clearAt = captured.calls.findIndex(c => c[0] === 'update' && (c[1] as Record<string, unknown>).auf_startseite === false);
+    const insertAt = captured.calls.findIndex(c => c[0] === 'insert');
+    expect(clearAt).toBeGreaterThan(-1);
+    expect(clearAt).toBeLessThan(insertAt);
+    expect(captured.eqCalls).toContainEqual(['tenant', 'muenchen']);
+    expect((captured.lastInsert as Record<string, unknown>).auf_startseite).toBe(true);
+  });
+
+  it('clears every other event of the tenant, not the one being saved', async () => {
+    const { client, captured } = mockSupabase(null);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    await updateVeranstaltung({ ...NEW_EVENT, id: 'ev-b' }, 'muenchen');
+
+    expect(captured.calls).toContainEqual(['update', { auf_startseite: false }]);
+    expect(captured.calls).toContainEqual(['neq', 'id', 'ev-b']);
+  });
+
+  it('touches no other event when the event is not shown on the start page', async () => {
+    const { client, captured } = mockSupabase(null);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    await updateVeranstaltung({ ...NEW_EVENT, id: 'ev-b', aufStartseite: false }, 'muenchen');
+
+    expect(captured.calls).not.toContainEqual(['update', { auf_startseite: false }]);
+  });
+
+  it('never stores the start-page flag for an event that is not open to non-meditators', async () => {
+    const { client, captured } = mockSupabase(null);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    await createVeranstaltung({ ...NEW_EVENT, auchFuerNichtMeditierende: false }, 'muenchen');
+
+    expect((captured.lastInsert as Record<string, unknown>).auf_startseite).toBe(false);
+    expect(captured.calls).not.toContainEqual(['update', { auf_startseite: false }]);
+  });
+});
+
 describe('createVeranstaltung', () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -98,7 +228,7 @@ describe('createVeranstaltung', () => {
       date: '2099-12-01', time: '19:00', location: 'München', isOnline: false,
       onlineLink: '', hosts: '', price: '', targetAudience: '', notes: '',
       reminder1Hours: 24, reminder2Hours: 0, registrationOpen: true, visible: true,
-      isPriority: false, auchFuerNichtMeditierende: false,
+      isPriority: false, auchFuerNichtMeditierende: false, aufStartseite: false,
     }, 'muenchen');
 
     expect((captured.lastInsert as Record<string, unknown>).tenant).toBe('muenchen');

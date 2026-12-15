@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calcReminderTime } from './format';
+import { calcReminderTime, todayInBerlin } from './format';
 
 function isoDaysFromNow(days: number): string {
   const d = new Date(Date.now() + days * 86_400_000);
@@ -31,5 +31,16 @@ describe('calcReminderTime', () => {
     const now = Date.parse('2026-06-01T12:00:00Z');
     // Reminder fires 2026-07-04 17:00Z = ~33 days out → beyond horizon.
     expect(calcReminderTime('2026-07-05', '19:00', 24, now)).toBeNull();
+  });
+});
+
+describe('todayInBerlin', () => {
+  it('is already the next day in Berlin shortly before UTC midnight in winter', () => {
+    expect(todayInBerlin(Date.parse('2026-12-15T23:30:00Z'))).toBe('2026-12-16');
+  });
+
+  it('switches at Berlin midnight in summer (UTC+2)', () => {
+    expect(todayInBerlin(Date.parse('2026-07-01T21:59:00Z'))).toBe('2026-07-01');
+    expect(todayInBerlin(Date.parse('2026-07-01T22:00:00Z'))).toBe('2026-07-02');
   });
 });

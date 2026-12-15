@@ -49,6 +49,7 @@ type VeranstaltungRow = {
   is_priority: boolean;
   image_url: string | null;
   auch_fuer_nicht_meditierende: boolean;
+  auf_startseite: boolean;
   slug: string | null;
   vorlage_id: string | null;
   end_time: string | null;

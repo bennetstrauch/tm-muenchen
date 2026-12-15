@@ -38,6 +38,7 @@ function makeEvent(overrides: Partial<Veranstaltung> = {}): Veranstaltung {
     visible: true,
     isPriority: false,
     auchFuerNichtMeditierende: false,
+    aufStartseite: false,
     ...overrides,
   };
 }

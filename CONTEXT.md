@@ -72,6 +72,7 @@ Rationale: convince early → remove friction + sign up in the middle → deepen
 
 1. **Hero** — emotional headline ("Endlich wirklich abschalten. / Ohne Anstrengung."), single primary CTA, next dates with SVG calendar icon. No bottom brand block ("Transzendentale Meditation" + subtitle removed). "regeneriert tiefer als Schlaf" dropped from hero — belongs in WhyTM/Wissenschaft. Hero is purely benefit-led + action.
 2. **Trust-Badges** — 3 visible: "✔ Persönlich unterrichtet · ✔ Einfach und mühelos · ✔ Von Millionen weltweit praktiziert". Remaining 3 ("Keine Konzentration nötig", "Ohne Gedanken stoppen", "400+ wissenschaftliche Studien") hidden behind a plain down-arrow (no text). Arrow does NOT flip. Auto-contracts when badge strip scrolls out of viewport. Zeit-Investment (20 min) NOT here. Long science claim ("meistuntersuchte Technik weltweit") belongs as headline in Wissenschaft section, not as badge.
+2a. **Hervorgehobene Veranstaltung** (optional) — only when an admin has marked one; see the glossary entry.
 3. **So läuft der Infoabend ab** (id="infoabend") — directly before Termine; structure: heading → 2 info cards → bullet points. Cards: "Format" (30 Min. · Online) + "Kosten" (Kostenlos & unverbindlich). "vor Ort in München" omitted from card (visible in event listings). Orange subtitle line ("Kostenlos · Unverbindlich · ca. 60 Minuten") removed — redundant with cards. Duration updated from 60 to 30 min.
 4. **Nächste Infoabende** — signup section (id="anmeldung")
 5. **Für wen?** — pain-point tabs with symptom language + bullets (all except Innere Freude rewritten). Intentionally placed *after* signup so hesitant visitors who skip the form can self-identify and return.
@@ -208,6 +209,21 @@ Top-level admin tab showing all E-Mail Aktionen across all Veranstaltungen, with
 
 ## Anmeldungen Tab (Admin)
 Top-level admin tab showing Veranstaltungs-Anmeldungen grouped per event, not as a flat list. Each upcoming event gets a group header (Titel · Datum · Uhrzeit · Anmeldungen count) with its signup list expanded by default and collapsible per event. Upcoming events with zero Anmeldungen still appear (with count 0). Past events sit below in a collapsed "Vergangene Veranstaltungen" section (newest first, headers collapsed). The tab count in the tab bar counts only Anmeldungen for upcoming events. Groups are ordered by event date; within a group, Anmeldungen sort by Anmeldedatum (newest first), switchable to Name by clicking the column header (click again toggles direction, one sort state for all groups). At the very bottom sits the Gesamtübersicht. In Magic-Link (locked) mode only the scoped event's group is shown — no past section, no Gesamtübersicht.
+
+## Hervorgehobene Veranstaltung
+A single Veranstaltung that an admin has chosen to show on the landing page, directly below the Trust-Badges, so that non-meditators can sign up for it there. Admin label: **"Auf Startseite anzeigen"**.
+
+- Only a Veranstaltung marked **"auch für Nicht-Meditierende"** can be a Hervorgehobene Veranstaltung.
+- At most **one** per tenant at a time. Marking a second one replaces the first; the admin is told which one was replaced.
+- Removing "auch für Nicht-Meditierende" also removes "Auf Startseite anzeigen".
+- Not part of a Vorlage — it is a decision about one specific Termin.
+- No tenant setting: the per-event mark is the only switch. Independent of whether the tenant shows the Meditierenden-Angebote.
+- Appears on every landing-page variant (`/`, Themes, `/entdecken`).
+- Shown until the end of the event day (Europe/Berlin), then it disappears on its own.
+- Looks and works exactly like its card on `/events` (same card, same sign-up). It still appears on `/events` too.
+- Deep link: `/?open=<slug>` (landing page) — separate from `/events?open=<slug>` (meditators, WhatsApp posts).
+
+Canonical term: **Hervorgehobene Veranstaltung** (not "Highlight", not "Featured Event").
 
 ## Veranstaltungsreihe
 A set of Veranstaltungen that belong together as a recurring series — e.g. all Online Center-Abende. Membership is determined by shared Vorlage; events without a Vorlage fall back to grouping by identical title. A single event with no Vorlage and no title-mates is not a Reihe.

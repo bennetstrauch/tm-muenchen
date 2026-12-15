@@ -6,6 +6,7 @@ import HowItWorks from "@/components/how-it-works";
 import WasAndereSagen from "@/components/was-andere-sagen";
 import CenterBanner from "@/components/center-banner";
 import Events from "@/components/events";
+import HervorgehobeneVeranstaltung from "@/components/hervorgehobene-veranstaltung";
 import InfoabendPreview from "@/components/infoabend-preview";
 import Teachers from "@/components/teachers";
 import WissenschaftSection from "@/components/wissenschaft";
@@ -31,7 +32,7 @@ export default async function EntdeckenPage() {
       <PageClient
         initialTheme="stress"
         heroSlot={null}
-        conversionSlot={<><InfoabendPreview /><Events events={events} plzAbfrage={tenant.plz_abfrage} trackWithoutConsent={tenant.track_without_consent} /></>}
+        conversionSlot={<><HervorgehobeneVeranstaltung /><InfoabendPreview /><Events events={events} plzAbfrage={tenant.plz_abfrage} trackWithoutConsent={tenant.track_without_consent} /></>}
       />
       <Testimonials testimonials={getTestimonials("stress")} />
       <WhyTm />

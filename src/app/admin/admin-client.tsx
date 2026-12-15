@@ -6,7 +6,8 @@ import type { Registration } from '@/lib/sheets';
 import type { Veranstaltung, EventRegistrationRecord } from '@/lib/veranstaltungen';
 import type { Vorlage } from '@/lib/vorlagen';
 import type { EmailAction } from '@/lib/email-actions';
-import { eventSlug } from '@/lib/format';
+import { eventSlug, todayInBerlin } from '@/lib/format';
+import { showsOnStartseite, ersetzteVeranstaltung, mitGespeicherterVeranstaltung } from '@/lib/hervorgehobene-veranstaltung';
 import { generateWhatsAppText, buildWhatsappUrl } from '@/lib/whatsapp';
 import InfoRegistrationsTable from './registrations-table';
 import AnmeldungenTab from './anmeldungen-tab';
@@ -62,6 +63,7 @@ const EMPTY_FORM: Omit<Veranstaltung, 'id'> = {
   isPriority: false,
   imageUrl: '',
   auchFuerNichtMeditierende: false,
+  aufStartseite: false,
   slug: '',
 };
 
@@ -307,6 +309,7 @@ function EventFormFields({
   showDate,
   titleRequired,
   conflicts,
+  startseite,
 }: {
   form: Omit<Veranstaltung, 'id'>;
   onChange: <K extends keyof Omit<Veranstaltung, 'id'>>(key: K, value: Omit<Veranstaltung, 'id'>[K]) => void;
@@ -314,6 +317,7 @@ function EventFormFields({
   showDate?: boolean;
   titleRequired?: boolean;
   conflicts?: Veranstaltung[];
+  startseite?: { ersetzt?: Veranstaltung };
 }) {
   return (
     <>
@@ -461,7 +465,22 @@ function EventFormFields({
           <input type="checkbox" className={CHECK_CLS} checked={form.auchFuerNichtMeditierende} onChange={e => onChange('auchFuerNichtMeditierende', e.target.checked)} />
           Auch für Nicht-Meditierende
         </label>
+        {startseite && (
+          <label className={`flex items-center gap-2 text-sm text-gray-700 ${form.auchFuerNichtMeditierende ? 'cursor-pointer' : 'opacity-50'}`}>
+            <input
+              type="checkbox"
+              className={CHECK_CLS}
+              checked={showsOnStartseite(form)}
+              disabled={!form.auchFuerNichtMeditierende}
+              onChange={e => onChange('aufStartseite', e.target.checked)}
+            />
+            Auf Startseite anzeigen
+          </label>
+        )}
       </div>
+      {startseite?.ersetzt && (
+        <p className="mt-2 text-xs text-amber-700">Ersetzt: {startseite.ersetzt.title}</p>
+      )}
     </>
   );
 }
@@ -503,6 +522,7 @@ function EventForm({
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setFormState(prev => ({ ...prev, [key]: value }));
+    if (key === 'aufStartseite') return;
     setVorlagePhase(prev => {
       if (prev.kind === 'none') return prev;
       if (prev.kind === 'linked-dirty') return prev;
@@ -667,6 +687,7 @@ function EventForm({
           showDate
           titleRequired
           conflicts={conflicts}
+          startseite={{ ersetzt: ersetzteVeranstaltung(allEvents, form, todayInBerlin(), editingId) }}
         />
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -1249,7 +1270,7 @@ export default function AdminClient({
       });
       if (!res.ok) throw new Error((await res.json()).error);
       const created: Veranstaltung = await res.json();
-      setEvents(prev => [...prev, created]);
+      setEvents(prev => mitGespeicherterVeranstaltung(prev, created));
       setMode({ view: 'list' });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Fehler');
@@ -1277,7 +1298,7 @@ export default function AdminClient({
       body: JSON.stringify(updated),
     });
     if (!res.ok) throw new Error((await res.json()).error);
-    setEvents(prev => prev.map(e => (e.id === id ? updated : e)));
+    setEvents(prev => mitGespeicherterVeranstaltung(prev, updated));
     return updated;
   }
 
