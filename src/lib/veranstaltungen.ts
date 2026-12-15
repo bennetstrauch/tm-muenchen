@@ -1,5 +1,6 @@
 import { getSupabase } from './supabase';
-import { formatVeranstaltungDate, calcReminderTime } from './format';
+import { formatVeranstaltungDate, calcReminderTime, todayInBerlin } from './format';
+import { showsOnStartseite } from './hervorgehobene-veranstaltung';
 
 export { formatVeranstaltungDate, calcReminderTime };
 
@@ -25,6 +26,7 @@ export type Veranstaltung = {
   isPriority: boolean;
   imageUrl?: string;
   auchFuerNichtMeditierende: boolean;
+  aufStartseite: boolean;
   slug?: string;
   vorlageId?: string;
   endTime?: string;
@@ -86,6 +88,7 @@ function fromRow(row: any): Veranstaltung {
     isPriority: row.is_priority,
     imageUrl: row.image_url ?? undefined,
     auchFuerNichtMeditierende: row.auch_fuer_nicht_meditierende,
+    aufStartseite: row.auf_startseite,
     slug: row.slug ?? undefined,
     vorlageId: row.vorlage_id ?? undefined,
     endTime: row.end_time ?? undefined,
@@ -120,6 +123,7 @@ function toRow(v: Omit<Veranstaltung, 'id'>, tenant: string) {
     is_priority: v.isPriority,
     image_url: v.imageUrl ?? null,
     auch_fuer_nicht_meditierende: v.auchFuerNichtMeditierende,
+    auf_startseite: showsOnStartseite(v),
     slug: v.slug ?? null,
     vorlage_id: v.vorlageId ?? null,
     end_time: v.endTime ?? null,
@@ -150,20 +154,45 @@ export async function getAllVeranstaltungen(tenant: string): Promise<Veranstaltu
 }
 
 export async function getVeranstaltungen(tenant: string): Promise<Veranstaltung[]> {
-  const today = new Date().toISOString().slice(0, 10);
   const { data } = await getSupabase()
     .from('veranstaltungen')
     .select('*')
     .eq('tenant', tenant)
     .eq('visible', true)
-    .gte('date', today)
+    .gte('date', todayInBerlin())
     .order('is_priority', { ascending: false })
     .order('date', { ascending: true })
     .order('time', { ascending: true });
   return (data ?? []).map(fromRow);
 }
 
+export async function getHervorgehobeneVeranstaltung(tenant: string): Promise<Veranstaltung | null> {
+  const { data } = await getSupabase()
+    .from('veranstaltungen')
+    .select('*')
+    .eq('tenant', tenant)
+    .eq('auf_startseite', true)
+    .eq('auch_fuer_nicht_meditierende', true)
+    .eq('visible', true)
+    .gte('date', todayInBerlin())
+    .order('date', { ascending: true })
+    .limit(1);
+  return data?.[0] ? fromRow(data[0]) : null;
+}
+
+async function clearAufStartseite(tenant: string, exceptId?: string): Promise<void> {
+  let query = getSupabase()
+    .from('veranstaltungen')
+    .update({ auf_startseite: false })
+    .eq('tenant', tenant)
+    .eq('auf_startseite', true);
+  if (exceptId) query = query.neq('id', exceptId);
+  const { error } = await query;
+  if (error) throw error;
+}
+
 export async function createVeranstaltung(v: Omit<Veranstaltung, 'id'>, tenant: string): Promise<Veranstaltung> {
+  if (showsOnStartseite(v)) await clearAufStartseite(tenant);
   const { data, error } = await getSupabase()
     .from('veranstaltungen')
     .insert(toRow(v, tenant))
@@ -174,6 +203,7 @@ export async function createVeranstaltung(v: Omit<Veranstaltung, 'id'>, tenant: 
 }
 
 export async function updateVeranstaltung(v: Veranstaltung, tenant: string): Promise<void> {
+  if (showsOnStartseite(v)) await clearAufStartseite(tenant, v.id);
   const { error } = await getSupabase()
     .from('veranstaltungen')
     .update(toRow(v, tenant))

@@ -26,3 +26,7 @@ export function calcReminderTime(isoDate: string, time: string, hoursBefore: num
   }
   return null;
 }
+
+export function todayInBerlin(now: number = Date.now()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(now);
+}

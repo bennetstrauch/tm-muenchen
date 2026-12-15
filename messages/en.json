@@ -185,6 +185,9 @@
     "logo3Caption": "NIH study: 48% fewer heart attacks & strokes",
     "libraryLink": "Go to the research library"
   },
+  "HervorgehobeneVeranstaltung": {
+    "eyebrow": "Special event"
+  },
   "InfoabendPreview": {
     "heading": "Here's what to expect at the info session",
     "box0Label": "Format",

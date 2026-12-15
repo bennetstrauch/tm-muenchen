@@ -91,7 +91,7 @@ describe('createVorlage', () => {
       name: 'Test Vorlage', title: '', subtitle: '', description: '', longDescription: '',
       date: '', time: '', location: '', isOnline: false, onlineLink: '', hosts: '',
       price: '', targetAudience: '', notes: '', reminder1Hours: 24, reminder2Hours: 0,
-      registrationOpen: true, visible: true, isPriority: false, auchFuerNichtMeditierende: false,
+      registrationOpen: true, visible: true, isPriority: false, auchFuerNichtMeditierende: false, aufStartseite: false,
     }, 'muenchen');
 
     const inserted = captured.lastInsert as Record<string, unknown>;

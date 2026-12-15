@@ -4,6 +4,7 @@ import HowItWorks from "@/components/how-it-works";
 import WasAndereSagen from "@/components/was-andere-sagen";
 import Testimonials from "@/components/testimonials";
 import Events from "@/components/events";
+import HervorgehobeneVeranstaltung from "@/components/hervorgehobene-veranstaltung";
 import InfoabendPreview from "@/components/infoabend-preview";
 import WissenschaftSection from "@/components/wissenschaft";
 import Teachers from "@/components/teachers";
@@ -29,7 +30,7 @@ export default async function ThemePage({ theme }: { theme: ThemeKey }) {
       <PageClient
         initialTheme={theme}
         nextDates={nextDates}
-        conversionSlot={<><InfoabendPreview /><Events events={events} plzAbfrage={tenant.plz_abfrage} trackWithoutConsent={tenant.track_without_consent} /></>}
+        conversionSlot={<><HervorgehobeneVeranstaltung /><InfoabendPreview /><Events events={events} plzAbfrage={tenant.plz_abfrage} trackWithoutConsent={tenant.track_without_consent} /></>}
       />
       <Testimonials testimonials={getTestimonials(theme)} />
       <WhyTm />

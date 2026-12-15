@@ -235,6 +235,9 @@
     "cta": "Beim Info-Termin mehr erfahren",
     "libraryLink": "Zur Forschungsbibliothek"
   },
+  "HervorgehobeneVeranstaltung": {
+    "eyebrow": "Besondere Veranstaltung"
+  },
   "InfoabendPreview": {
     "heading": "So läuft der Info-Event ab",
     "box0Label": "Format",

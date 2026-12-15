@@ -28,6 +28,7 @@ function fromRow(row: any): Vorlage {
     isPriority: row.is_priority,
     imageUrl: row.image_url ?? undefined,
     auchFuerNichtMeditierende: row.auch_fuer_nicht_meditierende,
+    aufStartseite: false,
     slug: row.slug ?? undefined,
     endTime: row.end_time ?? undefined,
     reminderSubject1: row.reminder_subject1 ?? undefined,

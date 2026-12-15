@@ -25,6 +25,7 @@ const BASE: Veranstaltung = {
   visible: true,
   isPriority: false,
   auchFuerNichtMeditierende: false,
+  aufStartseite: false,
 };
 
 describe('generateWhatsAppText', () => {
