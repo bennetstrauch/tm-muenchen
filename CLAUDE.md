@@ -120,25 +120,37 @@ Single-context — one `CONTEXT.md` + `docs/adr/` at repo root. See `docs/agents
 
 ## Development workflow (skill pipeline)
 
-### Feature pipeline
+We build through **Matt Pocock's main flow** (the `mattpocock-skills` plugin).
+Full reference for every step is in `docs/agents/skills/` — start with its
+[README](docs/agents/skills/README.md).
+
+```txt
+grill-with-docs → to-spec → to-tickets → implement → code-review
+```
+
+### Main build chain
 For any non-trivial feature or improvement:
 
-1. **/grill-with-docs** — interview to resolve all product decisions, update `CONTEXT.md` inline
-2. **/to-prd** — write a tight PRD from the grilling output (core entities, MVP scope, non-goals, definition of done)
-3. **/to-issues** — convert PRD to independently-grabbable vertical-slice issues
-4. **/pre-impl** — per issue: read task, find existing abstractions, write implementation contract, get sign-off
-5. **/tdd** — implement with red-green-refactor loop (after pre-impl sign-off)
-6. **/craft** — quality audit of the diff **before committing** — not after
-7. **Ralph loop** — autonomous agent for executing a decomposed backlog. Only after steps 1–3 are complete.
-8. **/improve-codebase-architecture** — optional, after features stabilise
+1. **/grill-with-docs** — interview to settle vocabulary + hard decisions; writes terms into `CONTEXT.md` and decisions into `docs/adr/` **inline, during the session**.
+2. **/to-spec** — synthesise the settled conversation into one spec issue (no re-interview). *Multi-session work only* — skip for a single-session change.
+3. **/to-tickets** — cut the spec into tracer-bullet vertical-slice tickets, each sized for one fresh context window, with blocking edges. Keep in the **same window** as /to-spec (no /clear or /compact between them).
+4. **/implement** — build **one ticket per fresh session**: drives /tdd at the agreed seams, typechecks, runs the suite, runs /code-review, commits to the current branch. Check you're on the right branch first.
+5. **/code-review** — two-axis review (Standards + Spec) of the diff against a fixed point. Runs inside /implement; prefer a **fresh session** for an honest pass.
+
+**Shortcuts:** decided and it fits one context window → skip /to-spec + /to-tickets, go straight to **/implement**. One concrete behaviour, test-first → **/tdd** directly.
+
+### Our house quality gates (kept alongside the flow)
+- **/pre-impl** — before /implement or manual coding: find existing abstractions, write the implementation contract, flag any bypass, get sign-off. See ADR-0002.
+- **/craft** — senior craft audit of the diff **before committing** — not after.
+- **/improve-codebase-architecture** — optional, whole-codebase, after features stabilise.
 
 ### Bug pipeline
 For any bug fix or quick ad-hoc change:
 
-1. **/diagnose** — reproduce → minimise → hypothesise → instrument → fix → regression-test
+1. **/diagnosing-bugs** — reproduce → minimise → hypothesise → instrument → fix → regression-test
 2. **/pre-impl** — state the fix, list which abstractions it uses, flag any bypass (even for small changes)
 3. **/craft** — audit the diff **before committing**
 
-**Rule:** `/craft` always runs before a commit, not after. `/pre-impl` always runs before code is written, not after.
+**Rule:** `/pre-impl` always runs before code is written; `/craft` always runs before a commit. When unsure which skill fits, ask the router: **/ask-matt**.
 
 Claude is the primary coding assistant throughout. No Google Stitch — design decisions happen in conversation or via screenshots.
