@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getVeranstaltungen, createVeranstaltung, deleteVeranstaltung } from './veranstaltungen';
+import { getVeranstaltungen, createVeranstaltung, deleteVeranstaltung, appendEventRegistration } from './veranstaltungen';
 
 // Proxy-based Supabase chain mock.
 // Any method returns the chain (unlimited depth). insert/eq are intercepted to
@@ -69,7 +69,7 @@ describe('getVeranstaltungen', () => {
 
   it('maps snake_case DB row to camelCase Veranstaltung', async () => {
     const { client } = mockSupabase([DB_ROW]);
-    vi.mocked(getSupabase).mockReturnValue(client as ReturnType<typeof getSupabase>);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
 
     const result = await getVeranstaltungen('muenchen');
 
@@ -91,7 +91,7 @@ describe('createVeranstaltung', () => {
 
   it('inserts with the correct tenant slug', async () => {
     const { client, captured } = mockSupabase(null);
-    vi.mocked(getSupabase).mockReturnValue(client as ReturnType<typeof getSupabase>);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
 
     await createVeranstaltung({
       title: 'Infoabend', subtitle: '', description: '', longDescription: '',
@@ -105,12 +105,69 @@ describe('createVeranstaltung', () => {
   });
 });
 
+// Mock where the insert result (data/error) is configurable, and the inserted
+// payload is captured for assertions.
+function mockInsert(insertResult: { data: unknown; error: unknown }) {
+  const captured = { lastInsert: null as unknown };
+  const chain = {
+    insert: (data: unknown) => {
+      captured.lastInsert = data;
+      return { select: () => ({ single: () => Promise.resolve(insertResult) }) };
+    },
+  };
+  const client = { from: (_: string) => chain };
+  return { client, captured };
+}
+
+describe('appendEventRegistration', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const REG = {
+    eventId: 'e1', eventTitle: 'Infoabend', eventDate: '2099-12-01',
+    name: 'Bob', email: 'Bob@Example.com', phone: '', tmLehrer: '', datumErlernen: '',
+  };
+
+  it('reports the registration as newly inserted, with its id, on success', async () => {
+    const { client } = mockInsert({ data: { id: 'reg-1' }, error: null });
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    const result = await appendEventRegistration(REG, 'muenchen');
+
+    expect(result).toEqual({ inserted: true, id: 'reg-1' });
+  });
+
+  it('treats a unique-violation (23505) as an existing registration, not an error', async () => {
+    const { client } = mockInsert({ data: null, error: { code: '23505', message: 'duplicate key' } });
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    const result = await appendEventRegistration(REG, 'muenchen');
+
+    expect(result).toEqual({ inserted: false });
+  });
+
+  it('rethrows non-unique-violation database errors', async () => {
+    const { client } = mockInsert({ data: null, error: { code: '42P01', message: 'no such table' } });
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    await expect(appendEventRegistration(REG, 'muenchen')).rejects.toMatchObject({ code: '42P01' });
+  });
+
+  it('normalizes the email to trimmed lowercase before storing', async () => {
+    const { client, captured } = mockInsert({ data: { id: 'reg-1' }, error: null });
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
+
+    await appendEventRegistration({ ...REG, email: '  Bob@Example.COM ' }, 'muenchen');
+
+    expect((captured.lastInsert as Record<string, unknown>).email).toBe('bob@example.com');
+  });
+});
+
 describe('deleteVeranstaltung', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('scopes the delete to both id and tenant', async () => {
     const { client, captured } = mockSupabase(null);
-    vi.mocked(getSupabase).mockReturnValue(client as ReturnType<typeof getSupabase>);
+    vi.mocked(getSupabase).mockReturnValue(client as unknown as ReturnType<typeof getSupabase>);
 
     await deleteVeranstaltung('uuid-1', 'muenchen');
 

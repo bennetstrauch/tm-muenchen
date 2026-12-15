@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Veranstaltung } from './veranstaltungen';
 
 vi.mock('./veranstaltungen', () => ({
@@ -8,6 +8,13 @@ vi.mock('./veranstaltungen', () => ({
 
 import { resyncEventReminders, resyncRemindersAfterUpdate, scheduleChanged } from './reschedule-reminders';
 import { getEventReminderTargets, setReminderEmailIds } from './veranstaltungen';
+
+// Reminders are only scheduled within Resend's 30-day horizon, so pin "now" close to the 2099 fixtures.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2099-06-01T12:00:00Z'));
+});
+afterEach(() => vi.useRealTimers());
 
 function makeEvent(overrides: Partial<Veranstaltung> = {}): Veranstaltung {
   return {
@@ -79,6 +86,19 @@ describe('resyncEventReminders', () => {
 
     // Event in the past → calcReminderTime returns null → cancel + clear stored id.
     await resyncEventReminders(makeEvent({ date: '2000-01-01' }), 'muenchen', resend as never);
+
+    expect(resend.emails.cancel).toHaveBeenCalledWith('resend-a');
+    expect(resend.emails.update).not.toHaveBeenCalled();
+    expect(vi.mocked(setReminderEmailIds)).toHaveBeenCalledWith('reg-1', { id1: null, id2: null }, 'muenchen');
+  });
+
+  it('cancels and clears a reminder whose new time is beyond the 30-day horizon', async () => {
+    vi.mocked(getEventReminderTargets).mockResolvedValue([
+      { id: 'reg-1', reminder1EmailId: 'resend-a', reminder2EmailId: null },
+    ]);
+    const resend = fakeResend();
+
+    await resyncEventReminders(makeEvent({ date: '2099-08-15' }), 'muenchen', resend as never);
 
     expect(resend.emails.cancel).toHaveBeenCalledWith('resend-a');
     expect(resend.emails.update).not.toHaveBeenCalled();
