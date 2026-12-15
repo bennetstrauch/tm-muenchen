@@ -137,24 +137,3 @@ export async function markEmailActionFailed(tenant: string, id: string, errorMes
   if (error) throw new Error(`EmailAction ${id} not found`);
   await updateEmailAction(tenant, { ...rowToEmailAction(data), status: 'failed', errorMessage });
 }
-
-/**
- * Pure function — no I/O. Returns true if a reminder with the given offset
- * is due within the current windowMinutes window.
- */
-export function isReminderDue(
-  isoDate: string,
-  time: string,
-  hoursOffset: number,
-  now: Date,
-  windowMinutes = 60,
-): boolean {
-  if (hoursOffset <= 0) return false;
-  const [, month] = isoDate.split('-').map(Number);
-  const utcOffset = month >= 4 && month <= 10 ? 2 : 1;
-  const offsetStr = utcOffset === 2 ? '+02:00' : '+01:00';
-  const eventMs = new Date(`${isoDate}T${time || '19:00'}:00${offsetStr}`).getTime();
-  const fireMs = eventMs - hoursOffset * 3_600_000;
-  const nowMs = now.getTime();
-  return fireMs <= nowMs && nowMs < fireMs + windowMinutes * 60_000;
-}

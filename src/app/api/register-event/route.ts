@@ -100,6 +100,21 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Pflichtfelder fehlen.' }, { status: 400 });
   }
 
+  const registration = await appendEventRegistration({
+    eventId,
+    eventTitle,
+    eventDate: isoDate,
+    name,
+    email,
+    phone: phone ?? '',
+    tmLehrer,
+    datumErlernen,
+  }, tenant.tenant);
+
+  if (!registration.inserted) {
+    return Response.json({ success: true, alreadyRegistered: true });
+  }
+
   const centerName = tenant.center_banner_label ?? `TM Center ${tenant.city}`;
   const params: EventEmailParams = {
     name, eventTitle, eventSubtitle,
@@ -112,6 +127,10 @@ export async function POST(request: Request) {
   const reminderTime = eventTime || '19:00';
   const r1 = reminder1Hours > 0 ? calcReminderTime(isoDate, reminderTime, reminder1Hours) : null;
   const r2 = reminder2Hours > 0 ? calcReminderTime(isoDate, reminderTime, reminder2Hours) : null;
+
+  if ((reminder1Hours > 0 && !r1) || (reminder2Hours > 0 && !r2)) {
+    console.warn('[register-event] reminder not scheduled (past or beyond Resend 30-day horizon):', { eventId, isoDate, reminder1Hours, reminder2Hours });
+  }
 
   const replyTo = tenant.contact_email || undefined;
 
@@ -150,22 +169,10 @@ export async function POST(request: Request) {
   const reminder1EmailId = reminder1Result?.data?.id ?? null;
   const reminder2EmailId = reminder2Result?.data?.id ?? null;
 
-  appendEventRegistration({
-    eventId,
-    eventTitle,
-    eventDate: isoDate,
-    name,
-    email,
-    phone: phone ?? '',
-    tmLehrer,
-    datumErlernen,
-  }, tenant.tenant)
-    .then(({ id }) => {
-      if (reminder1EmailId || reminder2EmailId) {
-        return setReminderEmailIds(id, { id1: reminder1EmailId, id2: reminder2EmailId }, tenant.tenant);
-      }
-    })
-    .catch(err => console.error('Registration logging failed:', err));
+  if (reminder1EmailId || reminder2EmailId) {
+    setReminderEmailIds(registration.id, { id1: reminder1EmailId, id2: reminder2EmailId }, tenant.tenant)
+      .catch(err => console.error('Storing reminder ids failed:', err));
+  }
 
   notifyLeiter({
     hosts,

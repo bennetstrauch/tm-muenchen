@@ -60,6 +60,7 @@ function RegistrationForm({
 }) {
   const [formState, setFormState] = useState<FormState>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -129,11 +130,12 @@ function RegistrationForm({
         }),
       });
 
+      const data = await res.json();
       if (!res.ok) {
-        const data = await res.json();
         throw new Error(data.error ?? "Unbekannter Fehler");
       }
 
+      setAlreadyRegistered(Boolean(data.alreadyRegistered));
       setFormState("success");
     } catch (err) {
       setErrorMsg(
@@ -147,10 +149,12 @@ function RegistrationForm({
     return (
       <div className="py-6 px-1">
         <p className="text-[#287E1A] font-medium text-sm mb-1">
-          Anmeldung erfolgreich!
+          {alreadyRegistered ? "Du bist bereits angemeldet" : "Anmeldung erfolgreich!"}
         </p>
         <p className="text-[#3D5573] text-sm mb-5">
-          Wir haben dir eine Bestätigung per E-Mail geschickt.
+          {alreadyRegistered
+            ? "Für dieses Event bist du bereits angemeldet — wir haben dir keine weitere E-Mail geschickt."
+            : "Wir haben dir eine Bestätigung per E-Mail geschickt."}
         </p>
         {whatsappLink && (
           <div className="border-t border-[#DBEAFE] pt-5">

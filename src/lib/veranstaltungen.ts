@@ -200,7 +200,9 @@ export async function updateWhatsappPosted(id: string, timestamp: string, tenant
   if (error) throw error;
 }
 
-export async function appendEventRegistration(r: EventRegistration, tenant: string): Promise<{ id: string }> {
+export type AppendResult = { inserted: true; id: string } | { inserted: false };
+
+export async function appendEventRegistration(r: EventRegistration, tenant: string): Promise<AppendResult> {
   const { data, error } = await getSupabase()
     .from('anmeldungen')
     .insert({
@@ -209,15 +211,18 @@ export async function appendEventRegistration(r: EventRegistration, tenant: stri
       event_title: r.eventTitle,
       event_date: r.eventDate,
       name: r.name,
-      email: r.email,
+      email: r.email.trim().toLowerCase(),
       phone: r.phone || null,
       tm_lehrer: r.tmLehrer || null,
       datum_erlernen: r.datumErlernen || null,
     })
     .select('id')
     .single();
-  if (error) throw error;
-  return { id: data.id };
+  if (error) {
+    if (error.code === '23505') return { inserted: false };
+    throw error;
+  }
+  return { inserted: true, id: data.id };
 }
 
 export type ReminderTarget = {

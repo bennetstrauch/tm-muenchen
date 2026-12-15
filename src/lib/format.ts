@@ -14,12 +14,15 @@ export function formatVeranstaltungDate(isoDate: string): string {
   });
 }
 
-export function calcReminderTime(isoDate: string, time: string, hoursBefore: number): string | null {
+export function calcReminderTime(isoDate: string, time: string, hoursBefore: number, now: number = Date.now()): string | null {
   const [, month] = isoDate.split('-').map(Number);
   const utcOffset = (month >= 4 && month <= 10) ? 2 : 1;
   const offsetStr = utcOffset === 2 ? '+02:00' : '+01:00';
   const eventUtc = new Date(`${isoDate}T${time}:00${offsetStr}`);
-  const reminderUtc = new Date(eventUtc.getTime() - hoursBefore * 3_600_000);
-  if (reminderUtc > new Date()) return reminderUtc.toISOString();
+  const reminderMs = eventUtc.getTime() - hoursBefore * 3_600_000;
+  const horizon = now + 30 * 86_400_000; // Resend schedules at most 30 days ahead
+  if (reminderMs > now && reminderMs <= horizon) {
+    return new Date(reminderMs).toISOString();
+  }
   return null;
 }
