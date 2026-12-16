@@ -1,4 +1,5 @@
 import type { Veranstaltung } from './veranstaltungen';
+import { eventSlug } from './format';
 
 type Markierbar = Pick<Veranstaltung, 'aufStartseite' | 'auchFuerNichtMeditierende'>;
 
@@ -22,4 +23,9 @@ export function mitGespeicherterVeranstaltung(events: Veranstaltung[], saved: Ve
     : [...events, saved];
   if (!showsOnStartseite(saved)) return list;
   return list.map(e => (e.id !== saved.id && e.aufStartseite ? { ...e, aufStartseite: false } : e));
+}
+
+export function anmeldeLink(origin: string, event: Veranstaltung, today: string): string {
+  const aufStartseite = showsOnStartseite(event) && event.visible && event.date >= today;
+  return `${origin}${aufStartseite ? '/' : '/events'}?open=${eventSlug(event)}`;
 }

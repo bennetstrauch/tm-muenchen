@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { showsOnStartseite, ersetzteVeranstaltung, mitGespeicherterVeranstaltung } from './hervorgehobene-veranstaltung';
+import { showsOnStartseite, ersetzteVeranstaltung, mitGespeicherterVeranstaltung, anmeldeLink } from './hervorgehobene-veranstaltung';
 import type { Veranstaltung } from './veranstaltungen';
 
 function ev(id: string, overrides: Partial<Veranstaltung> = {}): Veranstaltung {
@@ -62,5 +62,24 @@ describe('mitGespeicherterVeranstaltung', () => {
     const saved = ev('b', { title: 'neu' });
 
     expect(mitGespeicherterVeranstaltung(list, saved)).toEqual([list[0], saved]);
+  });
+});
+
+describe('anmeldeLink', () => {
+  const ORIGIN = 'https://www.tm-muenchen.de';
+
+  it('points to the landing page while the event is shown there', () => {
+    expect(anmeldeLink(ORIGIN, ev('a', { aufStartseite: true, slug: 'winterfest' }), TODAY))
+      .toBe('https://www.tm-muenchen.de/?open=winterfest');
+  });
+
+  it('points to /events for any other event', () => {
+    expect(anmeldeLink(ORIGIN, ev('a', { slug: 'gruppe' }), TODAY))
+      .toBe('https://www.tm-muenchen.de/events?open=gruppe');
+  });
+
+  it('points to /events once the start-page event is over', () => {
+    expect(anmeldeLink(ORIGIN, ev('a', { aufStartseite: true, slug: 'alt', date: '2026-12-14' }), TODAY))
+      .toBe('https://www.tm-muenchen.de/events?open=alt');
   });
 });

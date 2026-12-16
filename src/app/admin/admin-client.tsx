@@ -6,8 +6,8 @@ import type { Registration } from '@/lib/sheets';
 import type { Veranstaltung, EventRegistrationRecord } from '@/lib/veranstaltungen';
 import type { Vorlage } from '@/lib/vorlagen';
 import type { EmailAction } from '@/lib/email-actions';
-import { eventSlug, todayInBerlin } from '@/lib/format';
-import { showsOnStartseite, ersetzteVeranstaltung, mitGespeicherterVeranstaltung } from '@/lib/hervorgehobene-veranstaltung';
+import { todayInBerlin } from '@/lib/format';
+import { showsOnStartseite, ersetzteVeranstaltung, mitGespeicherterVeranstaltung, anmeldeLink } from '@/lib/hervorgehobene-veranstaltung';
 import { generateWhatsAppText, buildWhatsappUrl } from '@/lib/whatsapp';
 import InfoRegistrationsTable from './registrations-table';
 import AnmeldungenTab from './anmeldungen-tab';
@@ -1190,7 +1190,7 @@ export default function AdminClient({
   }
 
   function handleCopyLink(event: Veranstaltung) {
-    const url = `${window.location.origin}/events?open=${eventSlug(event)}`;
+    const url = anmeldeLink(window.location.origin, event, todayInBerlin());
     navigator.clipboard.writeText(url);
     setCopiedId(event.id);
     setTimeout(() => setCopiedId(null), 2000);

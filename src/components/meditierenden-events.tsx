@@ -446,7 +446,7 @@ function EventCard({
   );
 
   return (
-    <li id={id}>
+    <li id={id} className="scroll-mt-20">
       {/* ── Mobile: background-image card ─────────────────── */}
       <div
         className="md:hidden relative rounded-2xl overflow-hidden"
