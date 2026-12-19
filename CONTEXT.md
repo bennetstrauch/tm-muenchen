@@ -809,12 +809,14 @@ A stable **DOI link** (`https://doi.org/…`) added to a Study by an automated C
 
 ## Funnel (`/neugierig`)
 
-An interactive click funnel at **`/neugierig`**. Ad visitors (Instagram/Facebook) and any other channel all arrive through one shared entry link. It is a mix of questions and short videos that leads to the Anmeldung for the **Infogespräch**. The funnel is shared across all tenants, like the landing page copy; only city, dates and form recipient vary per tenant. Each step has its own URL (e.g. `/neugierig/woher`, `/neugierig/unterschied/noch-nie`), so the browser back button works and ads can link straight into a Pfad. Planning docs, raw videos and screens live outside the repo (OneDrive `TM-Lehrer/ad/Funnel`).
+An interactive click funnel at **`/neugierig`**. Ad visitors (Instagram/Facebook) and any other channel all arrive through one shared entry link. It is a mix of questions and short videos that leads to the Anmeldung for the **Infogespräch**. The funnel is shared across all tenants, like the landing page copy; only city, dates and form recipient vary per tenant. Each step has its own URL (e.g. `/neugierig/woher`, `/neugierig/unterschied/noch-nie`), so the browser back button works and ads can link straight into a Pfad. Planning docs (structure, decisions, video scripts, screen inventory) live in `docs/funnel/`; only media (raw videos, cuts, screen ZIPs, pptx) lives in OneDrive `TM-Lehrer/ad/Funnel`.
 
 > Canonical term: **Funnel** (not "Tour", not "Quiz"). The hidden "Interaktive Tour starten" button on `/entdecken` will link here later.
 
 ### Themen-Menü
 The funnel's start screen: *„Neugierig? Worüber möchtest du gerne mehr wissen?"* with exactly four **Themen**: Unterschied (*Was unterscheidet TM von anderen Techniken?*), Leben verbessern, Einzigartig, Woher. When someone returns to it, already **besuchte Themen** are greyed out but stay clickable (sessionStorage, per visit). From the first visited Thema on, the headline changes to *„Was möchtest du als Nächstes wissen?"* and a prominent Infogespräch button appears.
+
+The four Themen in full: *Was unterscheidet TM von anderen Techniken?* (Unterschied), *Wie kann TM mein Leben verbessern?* (Leben verbessern), *Was macht TM einzigartig?* (Einzigartig), *Woher kommt TM?* (Woher).
 
 ### Pfad
 The sequence inside one Thema: **Themenvideo** → **Folgefrage** → answer content (**Antwortvideo** / text) → **Abschluss-Seite** → Anmeldung. Pfade can merge: Unterschied leads through the **Zwischenseite** *„Kein Konzentrieren."* into the Effekte-Frage.
@@ -827,6 +829,9 @@ Every funnel video can be skipped with a clear arrow. Anyone who skips sees the 
 
 ### Ergebnisseite
 The response to the Effekte-Frage: **one section per selected effect, in the order clicked**, with StickyCta. Building blocks per section: **Erfahrungs-Teaser** (a testimonial quote over a blurred, playable experience video), **Erfahrungsvideo**, optionally a **Study** from Forschung. In the MVP these are placeholder sentences (taken from the theme pages where possible).
+
+### Abschluss-Seite
+The last page of a Pfad: a headline plus 3 short points, then the Anmeldung and *„← Andere Frage ansehen"*. A small **Webseite-Link** (*„mehr erfahren"*) is the secondary way out, never the primary goal.
 
 ### Content-folgt-Marker
 An internal marker wherever planning currently stops, plus "noch zu überarbeiten" on placeholders. **Only visible in preview mode** (`?tm-preview`); visitors see the placeholder texts without the marker.

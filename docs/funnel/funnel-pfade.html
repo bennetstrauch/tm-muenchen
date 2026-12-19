@@ -1,0 +1,251 @@
+<title>Funnel-Pfade TM München</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: one wide flow diagram (Themen-Menü → 4 Pfade → Anmeldung), legend above, decisions below. Palette taken from the funnel screens. */
+:root{
+  --bg:#F8F5EF; --fg:#1A3352; --muted:#5E6A7D; --card:#FFFFFF; --line:#C9C1B2;
+  --navy:#1A3352; --on-navy:#F8F5EF; --gold:#C97F08; --gold-soft:#F3E3C4;
+  --display:"Cormorant Garamond", Georgia, serif; --body:"Nunito", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111A28; --fg:#E9E4DA; --muted:#A3AABA; --card:#1A2638; --line:#3A4A63;
+  --navy:#2C4570; --on-navy:#F3EFE7; --gold:#E9A23B; --gold-soft:#3A2F1C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111A28; --fg:#E9E4DA; --muted:#A3AABA; --card:#1A2638; --line:#3A4A63;
+  --navy:#2C4570; --on-navy:#F3EFE7; --gold:#E9A23B; --gold-soft:#3A2F1C; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:24px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(30px,4vw,44px);line-height:1.1;margin:4px 0 0;text-wrap:balance}
+.lede{color:var(--muted);max-width:65ch;margin:8px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:14px;border-radius:4px;display:inline-block}
+.sw.v{background:var(--card);border:2px solid var(--gold)}
+.sw.q{background:var(--navy)}
+.sw.p{background:var(--card);border:1.5px solid var(--line)}
+.sw.d{background:transparent;border:1.5px dashed var(--gold)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+figure{margin:0}
+svg{display:block;width:100%;min-width:880px;height:auto;color:var(--fg);font-family:var(--body)}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px;max-width:80ch}
+.n-video{fill:var(--card);stroke:var(--gold);stroke-width:2}
+.n-q{fill:var(--navy)}
+.n-page{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.n-dev{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-dasharray:5 4}
+.n-band{fill:var(--navy)}
+.t{fill:var(--fg);font-size:13px;font-weight:600}
+.ts{fill:var(--muted);font-size:11px}
+.tq{fill:var(--on-navy);font-size:13px;font-weight:700}
+.tqs{fill:var(--on-navy);font-size:11px;opacity:.8}
+.tg{fill:var(--gold);font-size:11px;font-weight:700;letter-spacing:.08em}
+.tl{fill:var(--muted);font-size:11px;font-style:italic}
+.ln{fill:none;stroke:var(--fg);stroke-width:1.4;opacity:.75}
+.ln-d{fill:none;stroke:var(--muted);stroke-width:1.3;stroke-dasharray:4 4}
+.ln-back{fill:none;stroke:var(--gold);stroke-width:1.3;stroke-dasharray:6 4}
+.ah{fill:var(--fg);opacity:.75}
+.ahb{fill:var(--gold)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.note h2{font-family:var(--display);font-size:22px;font-weight:600;margin:0 0 6px}
+.note ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.note.side{border-style:dashed}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">TM München · Ad-Funnel · Grilling abgeschlossen</p>
+    <h1>Vier Pfade vom Themen-Menü zum Infogespräch</h1>
+    <p class="lede">Aufbau nach Folie 2. Jede Frage führt in einen eigenen Pfad aus Video, Folgefrage und Abschluss-Seite. Gestrichelte Stellen sind noch nicht ausgearbeitet und bekommen vorerst einen Platzhalter.</p>
+  </header>
+
+  <div class="legend" aria-label="Legende">
+    <span><i class="sw v"></i>Video</span>
+    <span><i class="sw q"></i>Frage (interaktiv)</span>
+    <span><i class="sw p"></i>Seite</span>
+    <span><i class="sw d"></i>In Entwicklung / Platzhalter</span>
+  </div>
+
+  <div class="scroll">
+  <figure>
+    <svg viewBox="0 0 1100 680" role="img" aria-label="Funnel: Das Themen-Menü verzweigt in vier Pfade (Unterschied, Leben verbessern, Einzigartig, Woher). Jeder Pfad endet über eine Abschluss-Seite bei der Anmeldung zum Infogespräch. Der Pfad Unterschied mündet nach den Antwortvideos in die Effekte-Frage.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+        <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahb"/></marker>
+      </defs>
+
+      <!-- Themen-Menü -->
+      <rect x="350" y="14" width="400" height="52" rx="12" class="n-q"/>
+      <text x="550" y="36" text-anchor="middle" class="tq">THEMEN-MENÜ · Neugierig?</text>
+      <text x="550" y="54" text-anchor="middle" class="tqs">Worüber möchtest du gerne mehr wissen?</text>
+
+      <!-- bus to 4 columns: centers 160 / 420 / 680 / 940 -->
+      <path d="M550 66V96M160 96H940" class="ln"/>
+      <path d="M160 96V116" class="ln" marker-end="url(#ar)"/>
+      <path d="M420 96V116" class="ln" marker-end="url(#ar)"/>
+      <path d="M680 96V116" class="ln" marker-end="url(#ar)"/>
+      <path d="M940 96V116" class="ln" marker-end="url(#ar)"/>
+      <text x="166" y="90" class="tg">UNTERSCHIED</text>
+      <text x="426" y="90" class="tg">LEBEN VERBESSERN</text>
+      <text x="686" y="90" class="tg">EINZIGARTIG</text>
+      <text x="946" y="90" class="tg">WOHER</text>
+
+      <!-- Row 1: Themenvideos -->
+      <rect x="50" y="118" width="220" height="48" rx="10" class="n-video"/>
+      <text x="160" y="138" text-anchor="middle" class="t">V1 · TM ist einzigartig</text>
+      <text x="160" y="155" text-anchor="middle" class="ts">0:13</text>
+      <rect x="310" y="118" width="220" height="48" rx="10" class="n-video"/>
+      <text x="420" y="138" text-anchor="middle" class="t">V5 · Ruhevolle Wachheit</text>
+      <text x="420" y="155" text-anchor="middle" class="ts">0:25</text>
+      <rect x="570" y="118" width="220" height="48" rx="10" class="n-video"/>
+      <text x="680" y="138" text-anchor="middle" class="t">V6 · 8 Punkte</text>
+      <text x="680" y="155" text-anchor="middle" class="ts">0:44</text>
+      <rect x="830" y="118" width="220" height="48" rx="10" class="n-video"/>
+      <text x="940" y="138" text-anchor="middle" class="t">V8 / V8b · Woher kommt TM?</text>
+      <text x="940" y="155" text-anchor="middle" class="ts">1:21 / 1:23</text>
+
+      <path d="M160 166V194" class="ln" marker-end="url(#ar)"/>
+      <path d="M420 166V194" class="ln" marker-end="url(#ar)"/>
+      <path d="M680 166V194" class="ln" marker-end="url(#ar)"/>
+      <path d="M940 166V194" class="ln" marker-end="url(#ar)"/>
+
+      <!-- Row 2: Folgefragen -->
+      <rect x="50" y="196" width="220" height="54" rx="10" class="n-q"/>
+      <text x="160" y="218" text-anchor="middle" class="tq">Hast du schon meditiert?</text>
+      <text x="160" y="237" text-anchor="middle" class="tqs">Elefant im Hintergrund</text>
+      <rect x="310" y="196" width="220" height="54" rx="10" class="n-q"/>
+      <text x="420" y="218" text-anchor="middle" class="tq">Effekte-Frage</text>
+      <text x="420" y="237" text-anchor="middle" class="tqs">Mehrfachauswahl · Elefant</text>
+      <rect x="570" y="196" width="220" height="54" rx="10" class="n-q"/>
+      <text x="680" y="218" text-anchor="middle" class="tq">Punkte-Menü</text>
+      <text x="680" y="237" text-anchor="middle" class="tqs">8 Punkte antippbar</text>
+      <rect x="830" y="196" width="220" height="54" rx="10" class="n-q"/>
+      <text x="940" y="218" text-anchor="middle" class="tq">Warum offen für alle</text>
+      <text x="940" y="237" text-anchor="middle" class="tqs">Kulturen &amp; Religionen? (aufklappbar)</text>
+
+      <!-- Col 1 split -->
+      <path d="M160 250V266H102V288" class="ln" marker-end="url(#ar)"/>
+      <path d="M160 266H217V288" class="ln" marker-end="url(#ar)"/>
+      <text x="56" y="280" class="tl">Noch nie</text>
+      <text x="222" y="280" class="tl">Schon mal / oft</text>
+      <rect x="50" y="290" width="105" height="48" rx="10" class="n-video"/>
+      <text x="102" y="310" text-anchor="middle" class="t">V2</text>
+      <text x="102" y="326" text-anchor="middle" class="ts">Kein Problem</text>
+      <rect x="165" y="290" width="105" height="48" rx="10" class="n-video"/>
+      <text x="217" y="310" text-anchor="middle" class="t">V4</text>
+      <text x="217" y="326" text-anchor="middle" class="ts">Gehirnwellen</text>
+      <path d="M102 338V364" class="ln" marker-end="url(#ar)"/>
+      <rect x="50" y="366" width="105" height="48" rx="10" class="n-video"/>
+      <text x="102" y="386" text-anchor="middle" class="t">V3</text>
+      <text x="102" y="402" text-anchor="middle" class="ts">Kohärenz</text>
+      <!-- merge into Effekte-Frage -->
+      <path d="M102 414V424" class="ln"/>
+      <path d="M217 338V424" class="ln"/>
+      <rect x="50" y="424" width="220" height="30" rx="8" class="n-page"/>
+      <text x="160" y="444" text-anchor="middle" class="t">Zwischenseite „Kein Konzentrieren.“</text>
+      <path d="M270 439H290V223H308" class="ln" marker-end="url(#ar)"/>
+      <text x="276" y="432" class="tl">Weiter</text>
+
+      <!-- Col 2: Ergebnisseite -->
+      <path d="M420 250V288" class="ln" marker-end="url(#ar)"/>
+      <rect x="310" y="290" width="220" height="124" rx="10" class="n-dev"/>
+      <text x="420" y="312" text-anchor="middle" class="t">Ergebnisseite</text>
+      <text x="420" y="332" text-anchor="middle" class="ts">1 Abschnitt pro gewähltem Effekt,</text>
+      <text x="420" y="347" text-anchor="middle" class="ts">in Klick-Reihenfolge:</text>
+      <text x="420" y="362" text-anchor="middle" class="ts">Testimonial-Zitat · Erfahrungsvideo</text>
+      <text x="420" y="377" text-anchor="middle" class="ts">· Studie (optional)</text>
+      <text x="420" y="400" text-anchor="middle" class="tg">PLATZHALTER: 1–2 SÄTZE</text>
+
+      <!-- Col 3: Punkte -->
+      <path d="M680 250V266H604V288" class="ln" marker-end="url(#ar)"/>
+      <path d="M680 266V288" class="ln" marker-end="url(#ar)"/>
+      <path d="M680 266H756V288" class="ln" marker-end="url(#ar)"/>
+      <rect x="570" y="290" width="68" height="48" rx="10" class="n-video"/>
+      <text x="604" y="310" text-anchor="middle" class="t">V7</text>
+      <text x="604" y="326" text-anchor="middle" class="ts">persönlich</text>
+      <rect x="646" y="290" width="68" height="48" rx="10" class="n-video"/>
+      <text x="680" y="310" text-anchor="middle" class="t">V5</text>
+      <text x="680" y="326" text-anchor="middle" class="ts">Wachheit</text>
+      <rect x="722" y="290" width="68" height="48" rx="10" class="n-dev"/>
+      <text x="756" y="310" text-anchor="middle" class="t">6 Texte</text>
+      <text x="756" y="326" text-anchor="middle" class="ts">Platzhalter</text>
+      <path d="M604 338V436H756V338M680 338V458" class="ln"/>
+
+      <!-- Col 4: Textantwort -->
+      <path d="M940 250V288" class="ln" marker-end="url(#ar)"/>
+      <rect x="830" y="290" width="220" height="48" rx="10" class="n-dev"/>
+      <text x="940" y="310" text-anchor="middle" class="t">Textantwort aus Folie 4</text>
+      <text x="940" y="326" text-anchor="middle" class="ts">Platzhalter, Video später</text>
+
+      <!-- Row 5: Abschluss-Seiten -->
+      <path d="M420 414V458" class="ln" marker-end="url(#ar)"/>
+      <path d="M940 338V458" class="ln" marker-end="url(#ar)"/>
+      <path d="M680 436V458" class="ln" marker-end="url(#ar)"/>
+      <rect x="50" y="460" width="220" height="54" rx="10" class="n-dev"/>
+      <text x="160" y="482" text-anchor="middle" class="t">Ergebnisseite (wie Leben)</text>
+      <text x="160" y="500" text-anchor="middle" class="ts">über die Effekte-Frage</text>
+      <rect x="310" y="460" width="220" height="54" rx="10" class="n-page"/>
+      <text x="420" y="482" text-anchor="middle" class="t">„Mehr Ruhe, mehr Energie.“</text>
+      <text x="420" y="500" text-anchor="middle" class="ts">Abschluss-Seite</text>
+      <rect x="570" y="460" width="220" height="54" rx="10" class="n-page"/>
+      <text x="680" y="482" text-anchor="middle" class="t">„Tiefe Ruhe, hellwacher Geist.“</text>
+      <text x="680" y="500" text-anchor="middle" class="ts">Abschluss-Seite</text>
+      <rect x="830" y="460" width="220" height="54" rx="10" class="n-page"/>
+      <text x="940" y="482" text-anchor="middle" class="t">„Altes Wissen, modern vermittelt.“</text>
+      <text x="940" y="500" text-anchor="middle" class="ts">Abschluss-Seite</text>
+
+      <!-- to Anmeldung, with dev tags -->
+      
+      <path d="M420 514V588" class="ln" marker-end="url(#ar)"/>
+      <path d="M680 514V588" class="ln" marker-end="url(#ar)"/>
+      <path d="M940 514V588" class="ln" marker-end="url(#ar)"/>
+      
+      <rect x="428" y="538" width="98" height="22" rx="11" class="n-dev"/><text x="477" y="553" text-anchor="middle" class="tg">CONTENT FOLGT</text>
+      <rect x="688" y="538" width="98" height="22" rx="11" class="n-dev"/><text x="737" y="553" text-anchor="middle" class="tg">CONTENT FOLGT</text>
+      <rect x="948" y="538" width="98" height="22" rx="11" class="n-dev"/><text x="997" y="553" text-anchor="middle" class="tg">CONTENT FOLGT</text>
+
+      <!-- Anmeldung band -->
+      <rect x="40" y="590" width="1020" height="64" rx="12" class="n-band"/>
+      <text x="550" y="616" text-anchor="middle" class="tq">ANMELDUNG Infogespräch  ·  oder individuelle Anfrage</text>
+      <text x="550" y="637" text-anchor="middle" class="tqs">bestehendes tm-muenchen-Formular · klein darunter: mehr erfahren auf der Webseite</text>
+
+      <!-- back link -->
+      <path d="M40 622H18V40H348" class="ln-back" marker-end="url(#arb)"/>
+      <text x="24" y="664" class="tg">← „ANDERE FRAGE ANSEHEN“: ZURÜCK ZUM MENÜ, BESUCHTE THEMEN AUSGEGRAUT (WEITER KLICKBAR)</text>
+    </svg>
+    <figcaption>Jeder der vier Pfade endet heute bei einer Abschluss-Seite und dann bei der Anmeldung. Die Markierung „Content folgt“ zeigt, wo wir noch weiterplanen. Der Pfad „Unterschied“ führt nach V3 bzw. V4 über die Zwischenseite „Kein Konzentrieren.“ zur Effekte-Frage und endet deshalb auf derselben Ergebnisseite wie „Leben verbessern“.</figcaption>
+  </figure>
+  </div>
+
+  <section class="notes">
+    <div class="note">
+      <h2>Beschlossen</h2>
+      <ul>
+        <li>Einstieg ist das Themen-Menü mit 4 Themen, wie auf Folie 2.</li>
+        <li>Ziel ist die Anmeldung zum Infogespräch oder eine individuelle Anfrage, dazu klein ein Link zur Webseite.</li>
+        <li>Eigener Funnel im tm-muenchen-Projekt, ein Einstiegslink für alle Kanäle.</li>
+        <li>Videos starten stumm von allein, mit deutlichem Lautsprecher-Knopf und Untertiteln.</li>
+        <li>Jahreszahl: „seit über 70 Jahren“.</li>
+        <li>Route <code>/neugierig</code>. Videos liegen auf Cloudflare R2, Untertitel als WebVTT-Overlay, oben ein oranger Fortschrittsbalken.</li>
+        <li>Fragen-Screens bekommen einen Tier-Hintergrund, z. B. einen trötenden Elefanten im Zeichentrick-Stil, nicht kitschig.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h2>Phasen</h2>
+      <ul>
+        <li><b>MVP:</b> 4 Pfade, 8 Videos (alle überspringbar, mit Kurzfassung), Platzhalter, Anmeldung, Untertitel, Tracking.</li>
+        <li><b>Alpha, vor dem Anzeigenstart:</b> professionelle Ergebnisseiten mit Testimonials, Erfahrungsvideos und Studien. Routing prüfen.</li>
+        <li><b>Danach:</b> Videos für die restlichen Punkte, dann weitere Sprachen, dann Baum des Lebens und die nationale Version.</li>
+      </ul>
+    </div>
+    <div class="note side">
+      <h2>Randnotiz</h2>
+      <ul>
+        <li>Eine neue nationale Webseite ist in Arbeit. Der Funnel könnte später auch national laufen.</li>
+        <li>Dann kann eine Ergebnisseite auch einen passenden Blogbeitrag zeigen.</li>
+      </ul>
+    </div>
+  </section>
+</div>
