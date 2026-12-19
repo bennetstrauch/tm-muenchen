@@ -8,7 +8,7 @@ A conversion-optimized landing page for **TM München** (Transcendental Meditati
 
 A secondary use case is a page for existing meditators to register for group sessions, retreats, and other events.
 
-The canonical term for the intro session is **Infoabend** (not Infovortrag, not Info-Termin).
+The canonical term for the intro session is **Infogespräch** (not Infoabend, not Infovortrag, not Info-Termin).
 
 ## Why this exists
 
@@ -35,7 +35,7 @@ Previous campaigns sent Instagram ad traffic to the national TM website (`medita
 
 ## Architecture principles
 
-- **Landingpage ≠ website.** A hamburger menu exists for existing meditators to reach `/events`, but no distracting full navbar. One primary action: sign up for Infoabend.
+- **Landingpage ≠ website.** A hamburger menu exists for existing meditators to reach `/events`, but no distracting full navbar. One primary action: sign up for the Infogespräch.
 - **Content lives in CMS, layout lives in code.** Non-technical colleagues edit text/images/events in CMS; Bennet controls the layout.
 - **Mobile-first always.** Primary traffic source is Instagram ads — users land directly on mobile. Every component must look great at 390px before touching desktop styles.
 - **Conversion-first structure:** see `CONTEXT.md` → Page structure for the confirmed section order.

@@ -806,3 +806,38 @@ The offline, periodic pass that produces the study text that is not free from th
 
 ### Publication link
 A stable **DOI link** (`https://doi.org/…`) added to a Study by an automated CrossRef/PubMed lookup at import. Coverage is partial by nature (~60–80%): pre-1990 papers, book chapters, and the movement's own "Collected Papers" volumes often have no DOI to find. Unmatched studies stay linkless (hand-fillable later); the promise is "a link wherever a published record exists," not one on every study.
+
+## Funnel (`/neugierig`)
+
+An interactive click funnel at **`/neugierig`**. Ad visitors (Instagram/Facebook) and any other channel all arrive through one shared entry link. It is a mix of questions and short videos that leads to the Anmeldung for the **Infogespräch**. The funnel is shared across all tenants, like the landing page copy; only city, dates and form recipient vary per tenant. Each step has its own URL (e.g. `/neugierig/woher`, `/neugierig/unterschied/noch-nie`), so the browser back button works and ads can link straight into a Pfad. Planning docs (structure, decisions, video scripts, screen inventory) live in `docs/funnel/`; only media (raw videos, cuts, screen ZIPs, pptx) lives in OneDrive `TM-Lehrer/ad/Funnel`.
+
+> Canonical term: **Funnel** (not "Tour", not "Quiz"). The hidden "Interaktive Tour starten" button on `/entdecken` will link here later.
+
+### Themen-Menü
+The funnel's start screen: *„Neugierig? Worüber möchtest du gerne mehr wissen?"* with exactly four **Themen**: Unterschied (*Was unterscheidet TM von anderen Techniken?*), Leben verbessern, Einzigartig, Woher. When someone returns to it, already **besuchte Themen** are greyed out but stay clickable (sessionStorage, per visit). From the first visited Thema on, the headline changes to *„Was möchtest du als Nächstes wissen?"* and a prominent Infogespräch button appears.
+
+The four Themen in full: *Was unterscheidet TM von anderen Techniken?* (Unterschied), *Wie kann TM mein Leben verbessern?* (Leben verbessern), *Was macht TM einzigartig?* (Einzigartig), *Woher kommt TM?* (Woher).
+
+### Pfad
+The sequence inside one Thema: **Themenvideo** → **Folgefrage** → answer content (**Antwortvideo** / text) → **Abschluss-Seite** → Anmeldung. Pfade can merge: Unterschied leads through the **Zwischenseite** *„Kein Konzentrieren."* into the Effekte-Frage.
+
+### Folgefrage
+The interactive question inside a Pfad: **Meditiert-Frage** (Klar doch, oft / Schon mal gemacht / Noch nie), **Effekte-Frage** (multiple choice from 9 effects), **Punkte-Menü** (8 tappable points that make TM unique), **Offenheits-Frage** (*Warum hat TM eine freundliche Haltung gegenüber allen Kulturen und Religionen?*, expandable). Question screens get a **Tier-Hintergrund** (a cartoon elephant, not kitschy).
+
+### Kurzfassung
+Every funnel video can be skipped with a clear arrow. Anyone who skips sees the **Kurzfassung** instead: the most important points of exactly that video, as a text card. The Folgefrage follows. The Kurzfassung summarises the video; the **Abschluss-Seite** summarises the benefit of the whole Thema.
+
+### Ergebnisseite
+The response to the Effekte-Frage: **one section per selected effect, in the order clicked**, with StickyCta. Building blocks per section: **Erfahrungs-Teaser** (a testimonial quote over a blurred, playable experience video), **Erfahrungsvideo**, optionally a **Study** from Forschung. In the MVP these are placeholder sentences (taken from the theme pages where possible).
+
+### Abschluss-Seite
+The last page of a Pfad: a headline plus 3 short points, then the Anmeldung and *„← Andere Frage ansehen"*. A small **Webseite-Link** (*„mehr erfahren"*) is the secondary way out, never the primary goal.
+
+### Content-folgt-Marker
+An internal marker wherever planning currently stops, plus "noch zu überarbeiten" on placeholders. **Only visible in preview mode** (`?tm-preview`); visitors see the placeholder texts without the marker.
+
+### Funnel-Video
+Videos are hosted on **Cloudflare R2** (720p MP4). They autoplay muted with a clear sound button and a **Video-Fortschrittsbalken** (a thin bar on the video's top edge, separate from the funnel progress bar). Subtitles are **WebVTT, shown as an overlay by the player**, styled globally via CSS, with one file per language. See ADR 0015.
+
+### Funnel-Phasen
+**MVP** (build internally) → **Alpha** (requirement before the ad launch: professional Ergebnisseiten with testimonials, Erfahrungsvideos and studies, routing review) → videos for the remaining points → more languages → Baum des Lebens integration, national version.
